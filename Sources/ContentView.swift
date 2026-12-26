@@ -80,7 +80,7 @@ struct ContentView: View {
                             HStack {
                                 Spacer()
                                 Label(
-                                    delaySeconds == 0 ? "立即弹出虚拟来电" : "开始倒计时（\(delaySeconds) 秒后响铃）",
+                                    delaySeconds == 0 ? "立即呼叫" : "开始倒计时（\(delaySeconds) 秒后响铃）",
                                     systemImage: "phone.fill.arrow.down.left"
                                 )
                                 .font(.headline)
@@ -95,7 +95,7 @@ struct ContentView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Label("挂断当前虚拟来电", systemImage: "phone.down.fill")
+                                Label("挂断当前通话", systemImage: "phone.down.fill")
                                 Spacer()
                             }
                         }
@@ -115,7 +115,7 @@ struct ContentView: View {
                         .textSelection(.enabled)
                 }
             }
-            .navigationTitle("虚拟来电")
+            .navigationTitle("快捷呼叫")
         }
     }
 }
