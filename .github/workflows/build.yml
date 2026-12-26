@@ -13,6 +13,79 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Generate AppIcon asset catalog
+        run: |
+          mkdir -p Sources/Assets.xcassets/AppIcon.appiconset
+          cat <<'JSON' > Sources/Assets.xcassets/Contents.json
+          {
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          JSON
+          cat <<'JSON' > Sources/Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images" : [
+              {
+                "filename" : "AppIcon.png",
+                "idiom" : "universal",
+                "platform" : "ios",
+                "size" : "1024x1024"
+              }
+            ],
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          JSON
+          cat <<'SWIFT' > generate_icon.swift
+          import AppKit
+
+          let size = NSSize(width: 1024, height: 1024)
+          let rep = NSBitmapImageRep(
+              bitmapDataPlanes: nil,
+              pixelsWide: 1024,
+              pixelsHigh: 1024,
+              bitsPerSample: 8,
+              samplesPerPixel: 4,
+              hasAlpha: true,
+              isPlanar: false,
+              colorSpaceName: .deviceRGB,
+              bytesPerRow: 0,
+              bitsPerPixel: 0
+          )!
+
+          NSGraphicsContext.saveGraphicsState()
+          NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+
+          let rect = NSRect(origin: .zero, size: size)
+          let topColor = NSColor(calibratedRed: 0.40, green: 0.90, blue: 0.45, alpha: 1.0)
+          let bottomColor = NSColor(calibratedRed: 0.14, green: 0.78, blue: 0.29, alpha: 1.0)
+          NSGradient(starting: bottomColor, ending: topColor)?.draw(in: rect, angle: 90)
+
+          if let baseSymbol = NSImage(systemSymbolName: "phone.fill", accessibilityDescription: nil) {
+              let config = NSImage.SymbolConfiguration(pointSize: 520, weight: .regular)
+                  .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
+              let symbol = baseSymbol.withSymbolConfiguration(config) ?? baseSymbol
+              let symSize = symbol.size
+              let drawRect = NSRect(
+                  x: (size.width - symSize.width) / 2,
+                  y: (size.height - symSize.height) / 2,
+                  width: symSize.width,
+                  height: symSize.height
+              )
+              symbol.draw(in: drawRect)
+          }
+
+          NSGraphicsContext.restoreGraphicsState()
+          let pngData = rep.representation(using: .png, properties: [:])!
+          try pngData.write(to: URL(fileURLWithPath: "Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"))
+          SWIFT
+          swift generate_icon.swift
+          rm -f generate_icon.swift
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
