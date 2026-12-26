@@ -100,7 +100,7 @@ final class CallManager: NSObject, ObservableObject, CXProviderDelegate {
     func triggerIncomingCall(name: String, number: String) {
         let uuid = UUID()
         let update = CXCallUpdate()
-        update.remoteHandle = CXHandle(type: .phoneNumber, value: number)
+        update.remoteHandle = CXHandle(type: .generic, value: number)
         update.localizedCallerName = name
         update.hasVideo = false
         update.supportsHolding = true
@@ -130,7 +130,7 @@ final class CallManager: NSObject, ObservableObject, CXProviderDelegate {
 
     func endActiveCall() {
         guard let uuid = activeCallUUID else {
-            statusText = "当前没有进行中的虚拟来电"
+            statusText = "当前没有进行中的通话"
             return
         }
         let action = CXEndCallAction(call: uuid)
@@ -196,7 +196,7 @@ final class CallManager: NSObject, ObservableObject, CXProviderDelegate {
         DispatchQueue.main.async {
             self.isCallActive = true
             self.activeCallUUID = action.callUUID
-            self.statusText = "已接听虚拟来电"
+            self.statusText = "已接听"
         }
         action.fulfill()
     }
